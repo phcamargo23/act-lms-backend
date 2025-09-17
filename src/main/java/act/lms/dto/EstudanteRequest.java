@@ -15,4 +15,5 @@ public class EstudanteRequest {
 	private LocalDate dataNascimento;
 	private String email;
 	private String telefone;
+	private String senha;
 }

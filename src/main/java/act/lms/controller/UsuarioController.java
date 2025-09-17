@@ -2,6 +2,8 @@ package act.lms.controller;
 
 import act.lms.dto.EstudanteRequest;
 import act.lms.dto.EstudanteResponse;
+import act.lms.dto.LoginRequest;
+import act.lms.dto.LoginResponse;
 import act.lms.entity.TipoUsuario;
 import act.lms.entity.Usuario;
 import act.lms.repository.UsuarioRepository;
@@ -84,6 +86,7 @@ public class UsuarioController {
 		usuario.setDataNascimento(request.getDataNascimento());
 		usuario.setEmail(request.getEmail());
 		usuario.setTelefone(request.getTelefone());
+		usuario.setSenha(request.getSenha());
 		usuario.setTipoUsuario(TipoUsuario.ESTUDANTE);
 		usuario.setNome(request.getPrimeiroNome() + " " + request.getUltimoNome());
 
@@ -98,6 +101,42 @@ public class UsuarioController {
 		response.setEmail(usuarioSalvo.getEmail());
 		response.setTelefone(usuarioSalvo.getTelefone());
 		response.setDataCriacao(usuarioSalvo.getDataCriacao());
+
+		return ResponseEntity.ok(response);
+	}
+
+	// Login de usuário
+	@PostMapping("/login")
+	public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
+		// Buscar usuário por email
+		Optional<Usuario> usuarioOpt = usuarioRepository.findByEmail(request.getEmail());
+
+		if (usuarioOpt.isEmpty()) {
+			return ResponseEntity.badRequest().build();
+		}
+
+		Usuario usuario = usuarioOpt.get();
+
+		// Verificar senha (comparação simples)
+		if (!usuario.getSenha().equals(request.getSenha())) {
+			return ResponseEntity.badRequest().build();
+		}
+
+		// Verificar se usuário está ativo
+		if (!usuario.getAtivo()) {
+			return ResponseEntity.badRequest().build();
+		}
+
+		// Converter para response
+		LoginResponse response = new LoginResponse();
+		response.setId(usuario.getId());
+		response.setPrimeiroNome(usuario.getPrimeiroNome());
+		response.setUltimoNome(usuario.getUltimoNome());
+		response.setDataNascimento(usuario.getDataNascimento());
+		response.setEmail(usuario.getEmail());
+		response.setTelefone(usuario.getTelefone());
+		response.setTipoUsuario(usuario.getTipoUsuario().toString());
+		response.setDataCriacao(usuario.getDataCriacao());
 
 		return ResponseEntity.ok(response);
 	}
