@@ -29,8 +29,8 @@ public class MatriculaController {
 
 	@PostMapping
 	public ResponseEntity<MatriculaResponse> criarMatricula(@RequestBody MatriculaRequest request) {
-		// Verificar se já existe matrícula ativa
-		if (matriculaRepository.existsByUsuarioIdAndCursoIdAndAtivaTrue(request.getUsuarioId(), request.getCursoId())) {
+		// Verificar se já existe matrícula
+		if (matriculaRepository.existsByUsuarioIdAndCursoId(request.getUsuarioId(), request.getCursoId())) {
 			return ResponseEntity.badRequest().build();
 		}
 
@@ -44,13 +44,13 @@ public class MatriculaController {
 
 	@GetMapping("/usuario/{usuarioId}")
 	public ResponseEntity<List<MatriculaResponse>> listarMatriculasPorUsuario(@PathVariable Long usuarioId) {
-		List<Matricula> matriculas = matriculaRepository.findByUsuarioIdAndAtivaTrue(usuarioId);
+		List<Matricula> matriculas = matriculaRepository.findByUsuarioId(usuarioId);
 		return ResponseEntity.ok(matriculas.stream().map(this::convertToResponse).collect(Collectors.toList()));
 	}
 
 	@GetMapping("/curso/{cursoId}")
 	public ResponseEntity<List<MatriculaResponse>> listarMatriculasPorCurso(@PathVariable Long cursoId) {
-		List<Matricula> matriculas = matriculaRepository.findByCursoIdAndAtivaTrue(cursoId);
+		List<Matricula> matriculas = matriculaRepository.findByCursoId(cursoId);
 		return ResponseEntity.ok(matriculas.stream().map(this::convertToResponse).collect(Collectors.toList()));
 	}
 
@@ -58,8 +58,7 @@ public class MatriculaController {
 	public ResponseEntity<Void> cancelarMatricula(@PathVariable Long id) {
 		return matriculaRepository.findById(id)
 				.map(matricula -> {
-					matricula.setAtiva(false);
-					matriculaRepository.save(matricula);
+					matriculaRepository.delete(matricula);
 					return ResponseEntity.ok().<Void>build();
 				})
 				.orElse(ResponseEntity.notFound().build());
@@ -79,9 +78,6 @@ public class MatriculaController {
 		response.setCursoId(matricula.getCurso().getId());
 		response.setCursoNome(matricula.getCurso().getNome());
 		response.setDataInscricao(matricula.getDataInscricao());
-		response.setAtiva(matricula.getAtiva());
-		response.setDataCriacao(matricula.getDataCriacao());
-		response.setDataAtualizacao(matricula.getDataAtualizacao());
 		return response;
 	}
 }

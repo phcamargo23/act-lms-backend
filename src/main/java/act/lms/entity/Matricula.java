@@ -28,19 +28,4 @@ public class Matricula {
 
 	@Column(name = "data_inscricao", nullable = false)
 	private LocalDateTime dataInscricao = LocalDateTime.now();
-
-	@Column(name = "ativa", nullable = false)
-	private Boolean ativa = true;
-
-	@Column(name = "data_criacao", nullable = false)
-	private LocalDateTime dataCriacao = LocalDateTime.now();
-
-	@Column(name = "data_atualizacao")
-	private LocalDateTime dataAtualizacao;
-
-	@PreUpdate
-	public void preUpdate() {
-		this.dataAtualizacao = LocalDateTime.now();
-	}
 }
-

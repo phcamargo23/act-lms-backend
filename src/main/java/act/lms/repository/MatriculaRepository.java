@@ -12,15 +12,15 @@ import java.util.Optional;
 @Repository
 public interface MatriculaRepository extends JpaRepository<Matricula, Long> {
 
-	List<Matricula> findByUsuarioIdAndAtivaTrue(Long usuarioId);
+	List<Matricula> findByUsuarioId(Long usuarioId);
 
-	List<Matricula> findByCursoIdAndAtivaTrue(Long cursoId);
+	List<Matricula> findByCursoId(Long cursoId);
 
-	Optional<Matricula> findByUsuarioIdAndCursoIdAndAtivaTrue(Long usuarioId, Long cursoId);
+	Optional<Matricula> findByUsuarioIdAndCursoId(Long usuarioId, Long cursoId);
 
-	boolean existsByUsuarioIdAndCursoIdAndAtivaTrue(Long usuarioId, Long cursoId);
+	boolean existsByUsuarioIdAndCursoId(Long usuarioId, Long cursoId);
 
-	@Query("SELECT m FROM Matricula m WHERE m.usuario.id = :usuarioId AND m.ativa = true")
-	List<Matricula> findMatriculasAtivasPorUsuario(@Param("usuarioId") Long usuarioId);
+	@Query("SELECT m FROM Matricula m WHERE m.usuario.id = :usuarioId")
+	List<Matricula> findMatriculasPorUsuario(@Param("usuarioId") Long usuarioId);
 }
 

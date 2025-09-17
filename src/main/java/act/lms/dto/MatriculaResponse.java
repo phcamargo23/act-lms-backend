@@ -16,8 +16,5 @@ public class MatriculaResponse {
 	private Long cursoId;
 	private String cursoNome;
 	private LocalDateTime dataInscricao;
-	private Boolean ativa;
-	private LocalDateTime dataCriacao;
-	private LocalDateTime dataAtualizacao;
 }
 
