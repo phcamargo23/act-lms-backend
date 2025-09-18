@@ -2,17 +2,13 @@ package act.lms.controller;
 
 import act.lms.dto.TarefaRequest;
 import act.lms.dto.TarefaResponse;
-import act.lms.entity.Tarefa;
-import act.lms.repository.CategoriaTarefaRepository;
-import act.lms.repository.MatriculaRepository;
-import act.lms.repository.TarefaRepository;
+import act.lms.service.TarefaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/tarefas")
@@ -20,59 +16,77 @@ import java.util.stream.Collectors;
 public class TarefaController {
 
 	@Autowired
-	private TarefaRepository tarefaRepository;
-
-	@Autowired
-	private MatriculaRepository matriculaRepository;
-
-	@Autowired
-	private CategoriaTarefaRepository categoriaTarefaRepository;
+	private TarefaService tarefaService;
 
 	@PostMapping
 	public ResponseEntity<TarefaResponse> criarTarefa(@RequestBody TarefaRequest request) {
-		Tarefa tarefa = new Tarefa();
-		tarefa.setMatricula(matriculaRepository.findById(request.getMatriculaId()).orElseThrow());
-		tarefa.setCategoria(categoriaTarefaRepository.findById(request.getCategoriaId()).orElseThrow());
-		tarefa.setDataTarefa(request.getDataTarefa());
-		tarefa.setDescricao(request.getDescricao());
-		tarefa.setTempoGastoMinutos(request.getTempoGastoMinutos());
+		// Validação de entrada
+		if (request == null || request.getMatriculaId() == null || request.getCategoriaId() == null ||
+				request.getDataTarefa() == null || request.getDescricao() == null || request.getTempoGastoMinutos() == null) {
+			return ResponseEntity.badRequest().build();
+		}
 
-		Tarefa saved = tarefaRepository.save(tarefa);
-		return ResponseEntity.ok(convertToResponse(saved));
+		try {
+			TarefaResponse response = tarefaService.criarTarefa(request);
+			return ResponseEntity.ok(response);
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.badRequest().build();
+		} catch (Exception e) {
+			return ResponseEntity.status(500).build();
+		}
 	}
 
 	@GetMapping("/{id}")
 	public ResponseEntity<TarefaResponse> buscarTarefaPorId(@PathVariable Long id) {
-		return tarefaRepository.findById(id)
-				.map(this::convertToResponse)
+		// Validação de entrada
+		if (id == null || id <= 0) {
+			return ResponseEntity.badRequest().build();
+		}
+
+		return tarefaService.buscarTarefaPorId(id)
 				.map(ResponseEntity::ok)
 				.orElse(ResponseEntity.notFound().build());
 	}
 
 	@GetMapping
 	public ResponseEntity<List<TarefaResponse>> listarTodasTarefas() {
-		List<Tarefa> tarefas = tarefaRepository.findAll();
-		return ResponseEntity.ok(tarefas.stream().map(this::convertToResponse).collect(Collectors.toList()));
+		List<TarefaResponse> tarefas = tarefaService.listarTodasTarefas();
+		return ResponseEntity.ok(tarefas);
 	}
 
 	@GetMapping("/matricula/{matriculaId}")
 	public ResponseEntity<List<TarefaResponse>> listarTarefasPorMatricula(@PathVariable Long matriculaId) {
-		List<Tarefa> tarefas = tarefaRepository.findByMatriculaId(matriculaId);
-		return ResponseEntity.ok(tarefas.stream().map(this::convertToResponse).collect(Collectors.toList()));
+		// Validação de entrada
+		if (matriculaId == null || matriculaId <= 0) {
+			return ResponseEntity.badRequest().build();
+		}
+
+		List<TarefaResponse> tarefas = tarefaService.listarTarefasPorMatricula(matriculaId);
+		return ResponseEntity.ok(tarefas);
 	}
 
 	@GetMapping("/categoria/{categoriaId}")
 	public ResponseEntity<List<TarefaResponse>> listarTarefasPorCategoria(@PathVariable Long categoriaId) {
-		List<Tarefa> tarefas = tarefaRepository.findByCategoriaId(categoriaId);
-		return ResponseEntity.ok(tarefas.stream().map(this::convertToResponse).collect(Collectors.toList()));
+		// Validação de entrada
+		if (categoriaId == null || categoriaId <= 0) {
+			return ResponseEntity.badRequest().build();
+		}
+
+		List<TarefaResponse> tarefas = tarefaService.listarTarefasPorCategoria(categoriaId);
+		return ResponseEntity.ok(tarefas);
 	}
 
 	@GetMapping("/periodo")
 	public ResponseEntity<List<TarefaResponse>> listarTarefasPorPeriodo(
 			@RequestParam LocalDate dataInicio,
 			@RequestParam LocalDate dataFim) {
-		List<Tarefa> tarefas = tarefaRepository.findByDataTarefaBetween(dataInicio, dataFim);
-		return ResponseEntity.ok(tarefas.stream().map(this::convertToResponse).collect(Collectors.toList()));
+		// Validação de entrada
+		if (dataInicio == null || dataFim == null || dataInicio.isAfter(dataFim)) {
+			return ResponseEntity.badRequest().build();
+		}
+
+		List<TarefaResponse> tarefas = tarefaService.listarTarefasPorPeriodo(dataInicio, dataFim);
+		return ResponseEntity.ok(tarefas);
 	}
 
 	@GetMapping("/matricula/{matriculaId}/periodo")
@@ -80,16 +94,26 @@ public class TarefaController {
 			@PathVariable Long matriculaId,
 			@RequestParam LocalDate dataInicio,
 			@RequestParam LocalDate dataFim) {
-		List<Tarefa> tarefas = tarefaRepository.findByMatriculaIdAndDataTarefaBetween(matriculaId, dataInicio, dataFim);
-		return ResponseEntity.ok(tarefas.stream().map(this::convertToResponse).collect(Collectors.toList()));
+		// Validação de entrada
+		if (matriculaId == null || matriculaId <= 0 || dataInicio == null || dataFim == null || dataInicio.isAfter(dataFim)) {
+			return ResponseEntity.badRequest().build();
+		}
+
+		List<TarefaResponse> tarefas = tarefaService.listarTarefasPorMatriculaEPeriodo(matriculaId, dataInicio, dataFim);
+		return ResponseEntity.ok(tarefas);
 	}
 
 	@GetMapping("/matricula/{matriculaId}/data/{dataTarefa}")
 	public ResponseEntity<List<TarefaResponse>> listarTarefasPorMatriculaEData(
 			@PathVariable Long matriculaId,
 			@PathVariable LocalDate dataTarefa) {
-		List<Tarefa> tarefas = tarefaRepository.findByMatriculaIdAndDataTarefa(matriculaId, dataTarefa);
-		return ResponseEntity.ok(tarefas.stream().map(this::convertToResponse).collect(Collectors.toList()));
+		// Validação de entrada
+		if (matriculaId == null || matriculaId <= 0 || dataTarefa == null) {
+			return ResponseEntity.badRequest().build();
+		}
+
+		List<TarefaResponse> tarefas = tarefaService.listarTarefasPorMatriculaEData(matriculaId, dataTarefa);
+		return ResponseEntity.ok(tarefas);
 	}
 
 	@GetMapping("/tempo-gasto/matricula/{matriculaId}")
@@ -97,46 +121,48 @@ public class TarefaController {
 			@PathVariable Long matriculaId,
 			@RequestParam LocalDate dataInicio,
 			@RequestParam LocalDate dataFim) {
-		Integer tempoTotal = tarefaRepository.sumTempoGastoByMatriculaIdAndDataTarefaBetween(matriculaId, dataInicio, dataFim);
-		return ResponseEntity.ok(tempoTotal != null ? tempoTotal : 0);
+		// Validação de entrada
+		if (matriculaId == null || matriculaId <= 0 || dataInicio == null || dataFim == null || dataInicio.isAfter(dataFim)) {
+			return ResponseEntity.badRequest().build();
+		}
+
+		Integer tempoTotal = tarefaService.calcularTempoGastoPorMatriculaEPeriodo(matriculaId, dataInicio, dataFim);
+		return ResponseEntity.ok(tempoTotal);
 	}
 
 	@PutMapping("/{id}")
 	public ResponseEntity<TarefaResponse> atualizarTarefa(@PathVariable Long id, @RequestBody TarefaRequest request) {
-		return tarefaRepository.findById(id)
-				.map(tarefa -> {
-					tarefa.setMatricula(matriculaRepository.findById(request.getMatriculaId()).orElseThrow());
-					tarefa.setCategoria(categoriaTarefaRepository.findById(request.getCategoriaId()).orElseThrow());
-					tarefa.setDataTarefa(request.getDataTarefa());
-					tarefa.setDescricao(request.getDescricao());
-					tarefa.setTempoGastoMinutos(request.getTempoGastoMinutos());
+		// Validação de entrada
+		if (id == null || id <= 0 || request == null || request.getMatriculaId() == null || request.getCategoriaId() == null ||
+				request.getDataTarefa() == null || request.getDescricao() == null || request.getTempoGastoMinutos() == null) {
+			return ResponseEntity.badRequest().build();
+		}
 
-					Tarefa saved = tarefaRepository.save(tarefa);
-					return ResponseEntity.ok(convertToResponse(saved));
-				})
-				.orElse(ResponseEntity.notFound().build());
+		try {
+			TarefaResponse response = tarefaService.atualizarTarefa(id, request);
+			return ResponseEntity.ok(response);
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.notFound().build();
+		} catch (Exception e) {
+			return ResponseEntity.status(500).build();
+		}
 	}
 
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> deletarTarefa(@PathVariable Long id) {
-		return tarefaRepository.findById(id)
-				.map(tarefa -> {
-					tarefaRepository.delete(tarefa);
-					return ResponseEntity.ok().<Void>build();
-				})
-				.orElse(ResponseEntity.notFound().build());
+		// Validação de entrada
+		if (id == null || id <= 0) {
+			return ResponseEntity.badRequest().build();
+		}
+
+		try {
+			tarefaService.deletarTarefa(id);
+			return ResponseEntity.ok().build();
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.notFound().build();
+		} catch (Exception e) {
+			return ResponseEntity.status(500).build();
+		}
 	}
 
-	private TarefaResponse convertToResponse(Tarefa tarefa) {
-		TarefaResponse response = new TarefaResponse();
-		response.setId(tarefa.getId());
-		response.setMatriculaId(tarefa.getMatricula().getId());
-		response.setMatriculaUsuarioNome(tarefa.getMatricula().getUsuario().getNome());
-		response.setCategoriaId(tarefa.getCategoria().getId());
-		response.setCategoriaNome(tarefa.getCategoria().getTipo());
-		response.setDataTarefa(tarefa.getDataTarefa());
-		response.setDescricao(tarefa.getDescricao());
-		response.setTempoGastoMinutos(tarefa.getTempoGastoMinutos());
-		return response;
-	}
 }

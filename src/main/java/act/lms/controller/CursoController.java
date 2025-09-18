@@ -1,7 +1,7 @@
 package act.lms.controller;
 
 import act.lms.entity.Curso;
-import act.lms.repository.CursoRepository;
+import act.lms.service.CursoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,24 +15,30 @@ import java.util.Optional;
 public class CursoController {
 
 	@Autowired
-	private CursoRepository cursoRepository;
+	private CursoService cursoService;
 
 	// Criar novo curso
 	@PostMapping
 	public ResponseEntity<Curso> criarCurso(@RequestBody Curso curso) {
-		// Verificar se já existe curso com o mesmo nome
-		if (cursoRepository.existsByNome(curso.getNome())) {
+		// Validação de entrada
+		if (curso == null || curso.getNome() == null || curso.getNome().trim().isEmpty()) {
 			return ResponseEntity.badRequest().build();
 		}
 
-		Curso cursoSalvo = cursoRepository.save(curso);
-		return ResponseEntity.ok(cursoSalvo);
+		try {
+			Curso cursoSalvo = cursoService.criarCurso(curso);
+			return ResponseEntity.ok(cursoSalvo);
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.badRequest().build();
+		} catch (Exception e) {
+			return ResponseEntity.status(500).build();
+		}
 	}
 
 	// Listar todos os cursos
 	@GetMapping
 	public ResponseEntity<List<Curso>> listarCursos() {
-		List<Curso> cursos = cursoRepository.findAll();
+		List<Curso> cursos = cursoService.listarCursos();
 		return ResponseEntity.ok(cursos);
 	}
 
@@ -40,7 +46,12 @@ public class CursoController {
 	// Buscar curso por ID
 	@GetMapping("/{id}")
 	public ResponseEntity<Curso> buscarCurso(@PathVariable Long id) {
-		Optional<Curso> curso = cursoRepository.findById(id);
+		// Validação de entrada
+		if (id == null || id <= 0) {
+			return ResponseEntity.badRequest().build();
+		}
+
+		Optional<Curso> curso = cursoService.buscarCursoPorId(id);
 		return curso.map(ResponseEntity::ok)
 				.orElse(ResponseEntity.notFound().build());
 	}
@@ -48,7 +59,12 @@ public class CursoController {
 	// Buscar curso por nome
 	@GetMapping("/nome/{nome}")
 	public ResponseEntity<Curso> buscarPorNome(@PathVariable String nome) {
-		Optional<Curso> curso = cursoRepository.findByNome(nome);
+		// Validação de entrada
+		if (nome == null || nome.trim().isEmpty()) {
+			return ResponseEntity.badRequest().build();
+		}
+
+		Optional<Curso> curso = cursoService.buscarPorNome(nome);
 		return curso.map(ResponseEntity::ok)
 				.orElse(ResponseEntity.notFound().build());
 	}
@@ -56,28 +72,37 @@ public class CursoController {
 	// Atualizar curso
 	@PutMapping("/{id}")
 	public ResponseEntity<Curso> atualizarCurso(@PathVariable Long id, @RequestBody Curso cursoAtualizado) {
-		Optional<Curso> cursoExistente = cursoRepository.findById(id);
-
-		if (cursoExistente.isPresent()) {
-			Curso curso = cursoExistente.get();
-			curso.setNome(cursoAtualizado.getNome());
-
-			Curso cursoSalvo = cursoRepository.save(curso);
-			return ResponseEntity.ok(cursoSalvo);
+		// Validação de entrada
+		if (id == null || id <= 0 || cursoAtualizado == null || cursoAtualizado.getNome() == null || cursoAtualizado.getNome().trim().isEmpty()) {
+			return ResponseEntity.badRequest().build();
 		}
 
-		return ResponseEntity.notFound().build();
+		try {
+			Curso cursoSalvo = cursoService.atualizarCurso(id, cursoAtualizado);
+			return ResponseEntity.ok(cursoSalvo);
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.notFound().build();
+		} catch (Exception e) {
+			return ResponseEntity.status(500).build();
+		}
 	}
 
 	// Deletar curso
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> deletarCurso(@PathVariable Long id) {
-		if (cursoRepository.existsById(id)) {
-			cursoRepository.deleteById(id);
-			return ResponseEntity.ok().build();
+		// Validação de entrada
+		if (id == null || id <= 0) {
+			return ResponseEntity.badRequest().build();
 		}
 
-		return ResponseEntity.notFound().build();
+		try {
+			cursoService.deletarCurso(id);
+			return ResponseEntity.ok().build();
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.notFound().build();
+		} catch (Exception e) {
+			return ResponseEntity.status(500).build();
+		}
 	}
 }
 
