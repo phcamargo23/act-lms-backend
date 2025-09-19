@@ -100,7 +100,12 @@ public final class BusinessRules {
 		/**
 		 * Matrícula não encontrada
 		 */
-		MATRICULA_NAO_ENCONTRADA("Matrícula não encontrada");
+		MATRICULA_NAO_ENCONTRADA("Matrícula não encontrada"),
+
+		/**
+		 * Estudante não pode estar matriculado em mais de 3 cursos ao mesmo tempo
+		 */
+		LIMITE_CURSOS_ESTUDANTE("Estudante não pode estar matriculado em mais de 3 cursos ao mesmo tempo");
 
 		private final String descricao;
 

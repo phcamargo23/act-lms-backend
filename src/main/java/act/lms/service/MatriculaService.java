@@ -45,6 +45,12 @@ public class MatriculaService {
 			throw new IllegalArgumentException(BusinessRules.Matricula.CURSO_DEVE_EXISTIR.getDescricao());
 		}
 
+		// Validação de domínio: verificar limite de 3 cursos por estudante
+		long quantidadeMatriculas = matriculaRepository.countByUsuarioId(request.getUsuarioId());
+		if (quantidadeMatriculas >= 3) {
+			throw new IllegalArgumentException(BusinessRules.Matricula.LIMITE_CURSOS_ESTUDANTE.getDescricao());
+		}
+
 		Matricula matricula = new Matricula();
 		matricula.setUsuario(usuarioRepository.findById(request.getUsuarioId()).orElseThrow());
 		matricula.setCurso(cursoRepository.findById(request.getCursoId()).orElseThrow());
