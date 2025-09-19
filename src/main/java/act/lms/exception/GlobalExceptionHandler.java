@@ -20,14 +20,14 @@ public class GlobalExceptionHandler {
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	public ResponseEntity<Map<String, Object>> handleValidationErrors(MethodArgumentNotValidException ex) {
 		Map<String, Object> response = new HashMap<>();
-		Map<String, String> errors = new HashMap<>();
 
-		ex.getBindingResult().getFieldErrors().forEach(error -> {
-			errors.put(error.getField(), error.getDefaultMessage());
-		});
+		// Captura apenas o primeiro erro de validação
+		String errorMessage = ex.getBindingResult().getFieldErrors().stream()
+			.findFirst()
+			.map(error -> error.getDefaultMessage())
+			.orElse("Dados inválidos");
 
-		response.put("message", "Dados inválidos");
-		response.put("errors", errors);
+		response.put("message", errorMessage);
 		response.put("status", HttpStatus.BAD_REQUEST.value());
 
 		return ResponseEntity.badRequest().body(response);
