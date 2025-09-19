@@ -10,6 +10,7 @@ import act.lms.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -70,12 +71,84 @@ public class UsuarioService {
 	 * Registra um novo estudante
 	 */
 	public EstudanteResponse registrarEstudante(EstudanteRequest request) {
-		// Validação de domínio: verificar se email já existe
-		if (usuarioRepository.findByEmail(request.getEmail()).isPresent()) {
-			throw new IllegalArgumentException("Email já está em uso");
-		}
+		// Validações de domínio
+		validarEmailUnico(request.getEmail());
+		validarIdadeMinima(request.getDataNascimento());
+		sanitizarDadosEstudante(request);
 
 		// Criar novo usuário estudante
+		Usuario usuario = criarUsuarioEstudante(request);
+		Usuario usuarioSalvo = usuarioRepository.save(usuario);
+
+		// Converter para response
+		return converterParaEstudanteResponse(usuarioSalvo);
+	}
+
+	/**
+	 * Valida se o email é único
+	 */
+	private void validarEmailUnico(String email) {
+		if (usuarioRepository.findByEmail(email).isPresent()) {
+			throw new IllegalArgumentException("Email já está em uso");
+		}
+	}
+
+	/**
+	 * Valida idade mínima (16 anos)
+	 */
+	private void validarIdadeMinima(LocalDate dataNascimento) {
+		LocalDate hoje = LocalDate.now();
+		int idade = hoje.getYear() - dataNascimento.getYear();
+
+		// Ajustar se ainda não fez aniversário este ano
+		if (hoje.getDayOfYear() < dataNascimento.getDayOfYear()) {
+			idade--;
+		}
+
+		if (idade < 16) {
+			throw new IllegalArgumentException("Idade mínima de 16 anos é obrigatória");
+		}
+	}
+
+	/**
+	 * Sanitiza os dados do estudante
+	 */
+	private void sanitizarDadosEstudante(EstudanteRequest request) {
+		// Trim e capitalize nomes
+		request.setPrimeiroNome(capitalizeNome(request.getPrimeiroNome().trim()));
+		request.setUltimoNome(capitalizeNome(request.getUltimoNome().trim()));
+
+		// Trim email e telefone
+		request.setEmail(request.getEmail().trim().toLowerCase());
+		request.setTelefone(request.getTelefone().trim());
+	}
+
+	/**
+	 * Capitaliza o primeiro caractere de cada palavra do nome
+	 */
+	private String capitalizeNome(String nome) {
+		if (nome == null || nome.isEmpty()) {
+			return nome;
+		}
+
+		String[] palavras = nome.split("\\s+");
+		StringBuilder resultado = new StringBuilder();
+
+		for (int i = 0; i < palavras.length; i++) {
+			if (i > 0) resultado.append(" ");
+			if (!palavras[i].isEmpty()) {
+				resultado.append(palavras[i].substring(0, 1).toUpperCase())
+						.append(palavras[i].substring(1).toLowerCase());
+			}
+		}
+
+		return resultado.toString();
+	}
+
+	/**
+	 * Cria um novo usuário estudante
+	 */
+	private Usuario criarUsuarioEstudante(EstudanteRequest request) {
 		Usuario usuario = new Usuario();
 		usuario.setPrimeiroNome(request.getPrimeiroNome());
 		usuario.setUltimoNome(request.getUltimoNome());
@@ -85,11 +158,7 @@ public class UsuarioService {
 		usuario.setSenha(request.getSenha());
 		usuario.setTipoUsuario(TipoUsuario.ESTUDANTE);
 		usuario.setNome(request.getPrimeiroNome() + " " + request.getUltimoNome());
-
-		Usuario usuarioSalvo = usuarioRepository.save(usuario);
-
-		// Converter para response
-		return converterParaEstudanteResponse(usuarioSalvo);
+		return usuario;
 	}
 
 	/**
