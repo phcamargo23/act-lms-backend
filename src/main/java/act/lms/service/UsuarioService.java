@@ -1,5 +1,6 @@
 package act.lms.service;
 
+import act.lms.domain.shared.BusinessRules;
 import act.lms.dto.EstudanteRequest;
 import act.lms.dto.EstudanteResponse;
 import act.lms.dto.LoginRequest;
@@ -89,7 +90,7 @@ public class UsuarioService {
 	 */
 	private void validarEmailUnico(String email) {
 		if (usuarioRepository.findByEmail(email).isPresent()) {
-			throw new IllegalArgumentException("Email já está em uso");
+			throw new IllegalArgumentException(BusinessRules.Usuario.EMAIL_UNICO.getDescricao());
 		}
 	}
 
@@ -99,14 +100,14 @@ public class UsuarioService {
 	private void validarIdadeMinima(LocalDate dataNascimento) {
 		LocalDate hoje = LocalDate.now();
 		int idade = hoje.getYear() - dataNascimento.getYear();
-
+		
 		// Ajustar se ainda não fez aniversário este ano
 		if (hoje.getDayOfYear() < dataNascimento.getDayOfYear()) {
 			idade--;
 		}
-
+		
 		if (idade < 16) {
-			throw new IllegalArgumentException("Idade mínima de 16 anos é obrigatória");
+			throw new IllegalArgumentException(BusinessRules.Usuario.IDADE_MINIMA_ESTUDANTE.getDescricao());
 		}
 	}
 
@@ -169,19 +170,19 @@ public class UsuarioService {
 		Optional<Usuario> usuarioOpt = usuarioRepository.findByEmail(request.getEmail());
 
 		if (usuarioOpt.isEmpty()) {
-			throw new IllegalArgumentException("Email ou senha inválidos");
+			throw new IllegalArgumentException(BusinessRules.Usuario.CREDENCIAIS_INVALIDAS.getDescricao());
 		}
 
 		Usuario usuario = usuarioOpt.get();
 
 		// Validação de domínio: verificar senha
 		if (!usuario.getSenha().equals(request.getSenha())) {
-			throw new IllegalArgumentException("Email ou senha inválidos");
+			throw new IllegalArgumentException(BusinessRules.Usuario.CREDENCIAIS_INVALIDAS.getDescricao());
 		}
 
 		// Validação de domínio: verificar se usuário está ativo
 		if (!usuario.getAtivo()) {
-			throw new IllegalArgumentException("Usuário inativo");
+			throw new IllegalArgumentException(BusinessRules.Usuario.USUARIO_ATIVO_PARA_LOGIN.getDescricao());
 		}
 
 		// Converter para response

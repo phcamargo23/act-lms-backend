@@ -1,5 +1,6 @@
 package act.lms.service;
 
+import act.lms.domain.shared.BusinessRules;
 import act.lms.dto.MatriculaRequest;
 import act.lms.dto.MatriculaResponse;
 import act.lms.entity.Matricula;
@@ -31,17 +32,17 @@ public class MatriculaService {
 	public MatriculaResponse criarMatricula(MatriculaRequest request) {
 		// Validação de domínio: verificar se já existe matrícula
 		if (matriculaRepository.existsByUsuarioIdAndCursoId(request.getUsuarioId(), request.getCursoId())) {
-			throw new IllegalArgumentException("Usuário já está matriculado neste curso");
+			throw new IllegalArgumentException(BusinessRules.Matricula.USUARIO_CURSO_UNICO.getDescricao());
 		}
 
 		// Validação de domínio: verificar se usuário existe
 		if (!usuarioRepository.existsById(request.getUsuarioId())) {
-			throw new IllegalArgumentException("Usuário não encontrado");
+			throw new IllegalArgumentException(BusinessRules.Matricula.USUARIO_DEVE_EXISTIR.getDescricao());
 		}
 
 		// Validação de domínio: verificar se curso existe
 		if (!cursoRepository.existsById(request.getCursoId())) {
-			throw new IllegalArgumentException("Curso não encontrado");
+			throw new IllegalArgumentException(BusinessRules.Matricula.CURSO_DEVE_EXISTIR.getDescricao());
 		}
 
 		Matricula matricula = new Matricula();
@@ -79,7 +80,7 @@ public class MatriculaService {
 		Optional<Matricula> matriculaOpt = matriculaRepository.findById(id);
 
 		if (matriculaOpt.isEmpty()) {
-			throw new IllegalArgumentException("Matrícula não encontrada");
+			throw new IllegalArgumentException(BusinessRules.Matricula.MATRICULA_NAO_ENCONTRADA.getDescricao());
 		}
 
 		matriculaRepository.delete(matriculaOpt.get());
