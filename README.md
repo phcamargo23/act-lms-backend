@@ -1,10 +1,10 @@
 # ACT LMS Backend - Java Spring Boot API
 
-Backend do Sistema de Gerenciamento de Aprendizado (LMS) desenvolvido para a ACT (Associação de Ciência e Tecnologia).
+Backend do Sistema de Gerenciamento de Aprendizado (LMS) desenvolvido para a ACT.
 
 ## 🚨 Atenção
 
-- **Usuário Administrador padrão**: `admin@exemplo.com` / `123` (já que penas estudantes podem se inscrever** nos cursos através do sistema)
+- **Usuário Administrador padrão**: `admin@exemplo.com` / `123` (já que apenas estudantes podem se inscrever nos cursos através do sistema)
 
 
 ## 📋 Informações do Projeto
@@ -145,35 +145,6 @@ act-lms-backend/
 - `POST /api/matriculas` - Criar matrícula
 - `GET /api/matriculas/{id}` - Buscar matrícula por ID
 - `DELETE /api/matriculas/{id}` - Cancelar matrícula
-
-## 🔧 Configurações
-
-### application.properties
-```properties
-# Banco de Dados
-spring.datasource.url=jdbc:mariadb://localhost:3306/act_lms
-spring.datasource.username=root
-spring.datasource.password=
-spring.datasource.driver-class-name=org.mariadb.jdbc.Driver
-
-# Localização
-spring.web.locale=pt_BR
-spring.web.locale-resolver=fixed
-
-# JPA/Hibernate
-spring.jpa.hibernate.ddl-auto=validate
-spring.jpa.show-sql=false
-spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MariaDBDialect
-```
-
-### pom.xml
-Principais dependências:
-- `spring-boot-starter-web`
-- `spring-boot-starter-data-jpa`
-- `mariadb-java-client`
-- `lombok`
-- `spring-boot-starter-validation`
-
 
 ## 🔗 Integração com Frontend
 
