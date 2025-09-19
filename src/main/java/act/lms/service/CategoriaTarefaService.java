@@ -1,5 +1,6 @@
 package act.lms.service;
 
+import act.lms.domain.shared.BusinessRules;
 import act.lms.entity.CategoriaTarefa;
 import act.lms.repository.CategoriaTarefaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,7 +50,7 @@ public class CategoriaTarefaService {
 		Optional<CategoriaTarefa> categoriaExistente = categoriaTarefaRepository.findById(id);
 
 		if (categoriaExistente.isEmpty()) {
-			throw new IllegalArgumentException("Categoria não encontrada");
+			throw new IllegalArgumentException(BusinessRules.CategoriaTarefa.CATEGORIA_NAO_ENCONTRADA.getDescricao());
 		}
 
 		CategoriaTarefa categoriaAtualizada = categoriaExistente.get();
@@ -65,7 +66,7 @@ public class CategoriaTarefaService {
 		Optional<CategoriaTarefa> categoriaOpt = categoriaTarefaRepository.findById(id);
 
 		if (categoriaOpt.isEmpty()) {
-			throw new IllegalArgumentException("Categoria não encontrada");
+			throw new IllegalArgumentException(BusinessRules.CategoriaTarefa.CATEGORIA_NAO_ENCONTRADA.getDescricao());
 		}
 
 		categoriaTarefaRepository.delete(categoriaOpt.get());

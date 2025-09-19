@@ -6,6 +6,7 @@ import act.lms.dto.LoginRequest;
 import act.lms.dto.LoginResponse;
 import act.lms.entity.Usuario;
 import act.lms.service.UsuarioService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -91,21 +92,9 @@ public class UsuarioController {
 
 	// Registrar novo estudante
 	@PostMapping("/registro-estudante")
-	public ResponseEntity<EstudanteResponse> registrarEstudante(@RequestBody EstudanteRequest request) {
-		// Validação de entrada
-		if (request == null || request.getEmail() == null || request.getPrimeiroNome() == null ||
-				request.getUltimoNome() == null || request.getSenha() == null) {
-			return ResponseEntity.badRequest().build();
-		}
-
-		try {
-			EstudanteResponse response = usuarioService.registrarEstudante(request);
-			return ResponseEntity.ok(response);
-		} catch (IllegalArgumentException e) {
-			return ResponseEntity.badRequest().build();
-		} catch (Exception e) {
-			return ResponseEntity.status(500).build();
-		}
+	public ResponseEntity<EstudanteResponse> registrarEstudante(@Valid @RequestBody EstudanteRequest request) {
+		EstudanteResponse response = usuarioService.registrarEstudante(request);
+		return ResponseEntity.ok(response);
 	}
 
 	// Login de usuário

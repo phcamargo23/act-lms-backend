@@ -1,5 +1,6 @@
 package act.lms.service;
 
+import act.lms.domain.shared.BusinessRules;
 import act.lms.dto.TarefaRequest;
 import act.lms.dto.TarefaResponse;
 import act.lms.entity.Tarefa;
@@ -32,12 +33,12 @@ public class TarefaService {
 	public TarefaResponse criarTarefa(TarefaRequest request) {
 		// Validação de domínio: verificar se matrícula existe
 		if (!matriculaRepository.existsById(request.getMatriculaId())) {
-			throw new IllegalArgumentException("Matrícula não encontrada");
+			throw new IllegalArgumentException(BusinessRules.Tarefa.MATRICULA_DEVE_EXISTIR.getDescricao());
 		}
 
 		// Validação de domínio: verificar se categoria existe
 		if (!categoriaTarefaRepository.existsById(request.getCategoriaId())) {
-			throw new IllegalArgumentException("Categoria não encontrada");
+			throw new IllegalArgumentException(BusinessRules.Tarefa.CATEGORIA_DEVE_EXISTIR.getDescricao());
 		}
 
 		Tarefa tarefa = new Tarefa();
@@ -134,17 +135,17 @@ public class TarefaService {
 		Optional<Tarefa> tarefaOpt = tarefaRepository.findById(id);
 
 		if (tarefaOpt.isEmpty()) {
-			throw new IllegalArgumentException("Tarefa não encontrada");
+			throw new IllegalArgumentException(BusinessRules.Tarefa.TAREFA_NAO_ENCONTRADA.getDescricao());
 		}
 
 		// Validação de domínio: verificar se matrícula existe
 		if (!matriculaRepository.existsById(request.getMatriculaId())) {
-			throw new IllegalArgumentException("Matrícula não encontrada");
+			throw new IllegalArgumentException(BusinessRules.Tarefa.MATRICULA_DEVE_EXISTIR.getDescricao());
 		}
 
 		// Validação de domínio: verificar se categoria existe
 		if (!categoriaTarefaRepository.existsById(request.getCategoriaId())) {
-			throw new IllegalArgumentException("Categoria não encontrada");
+			throw new IllegalArgumentException(BusinessRules.Tarefa.CATEGORIA_DEVE_EXISTIR.getDescricao());
 		}
 
 		Tarefa tarefa = tarefaOpt.get();
@@ -165,7 +166,7 @@ public class TarefaService {
 		Optional<Tarefa> tarefaOpt = tarefaRepository.findById(id);
 
 		if (tarefaOpt.isEmpty()) {
-			throw new IllegalArgumentException("Tarefa não encontrada");
+			throw new IllegalArgumentException(BusinessRules.Tarefa.TAREFA_NAO_ENCONTRADA.getDescricao());
 		}
 
 		tarefaRepository.delete(tarefaOpt.get());

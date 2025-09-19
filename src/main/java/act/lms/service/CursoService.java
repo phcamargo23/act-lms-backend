@@ -1,5 +1,6 @@
 package act.lms.service;
 
+import act.lms.domain.shared.BusinessRules;
 import act.lms.entity.Curso;
 import act.lms.repository.CursoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +21,7 @@ public class CursoService {
 	public Curso criarCurso(Curso curso) {
 		// Validação de domínio: verificar se já existe curso com o mesmo nome
 		if (cursoRepository.existsByNome(curso.getNome())) {
-			throw new IllegalArgumentException("Já existe um curso com este nome");
+			throw new IllegalArgumentException(BusinessRules.Curso.NOME_UNICO.getDescricao());
 		}
 
 		return cursoRepository.save(curso);
@@ -54,7 +55,7 @@ public class CursoService {
 		Optional<Curso> cursoExistente = cursoRepository.findById(id);
 
 		if (cursoExistente.isEmpty()) {
-			throw new IllegalArgumentException("Curso não encontrado");
+			throw new IllegalArgumentException(BusinessRules.Curso.CURSO_NAO_ENCONTRADO.getDescricao());
 		}
 
 		Curso curso = cursoExistente.get();
@@ -68,7 +69,7 @@ public class CursoService {
 	 */
 	public void deletarCurso(Long id) {
 		if (!cursoRepository.existsById(id)) {
-			throw new IllegalArgumentException("Curso não encontrado");
+			throw new IllegalArgumentException(BusinessRules.Curso.CURSO_NAO_ENCONTRADO.getDescricao());
 		}
 
 		cursoRepository.deleteById(id);
