@@ -1,6 +1,8 @@
 package act.lms.service;
 
 import act.lms.domain.shared.BusinessRules;
+import act.lms.dto.CursoRequest;
+import act.lms.dto.CursoResponse;
 import act.lms.entity.Curso;
 import act.lms.repository.CursoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,50 +20,65 @@ public class CursoService {
 	/**
 	 * Cria um novo curso
 	 */
-	public Curso criarCurso(Curso curso) {
+	public CursoResponse criarCurso(CursoRequest request) {
 		// Validação de domínio: verificar se já existe curso com o mesmo nome
-		if (cursoRepository.existsByNome(curso.getNome())) {
+		if (cursoRepository.existsByNome(request.getNome())) {
 			throw new IllegalArgumentException(BusinessRules.Curso.NOME_UNICO.getDescricao());
 		}
 
-		return cursoRepository.save(curso);
+		Curso curso = new Curso();
+		curso.setNome(request.getNome());
+
+		Curso saved = cursoRepository.save(curso);
+		return converterParaResponse(saved);
 	}
 
 	/**
 	 * Lista todos os cursos
 	 */
-	public List<Curso> listarCursos() {
-		return cursoRepository.findAll();
+	public List<CursoResponse> listarCursos() {
+		List<Curso> cursos = cursoRepository.findAll();
+		return cursos.stream()
+				.map(this::converterParaResponse)
+				.toList();
 	}
 
 	/**
 	 * Busca curso por ID
 	 */
-	public Optional<Curso> buscarCursoPorId(Long id) {
-		return cursoRepository.findById(id);
+	public Optional<CursoResponse> buscarCursoPorId(Long id) {
+		return cursoRepository.findById(id)
+				.map(this::converterParaResponse);
 	}
 
 	/**
 	 * Busca curso por nome
 	 */
-	public Optional<Curso> buscarPorNome(String nome) {
-		return cursoRepository.findByNome(nome);
+	public Optional<CursoResponse> buscarPorNome(String nome) {
+		return cursoRepository.findByNome(nome)
+				.map(this::converterParaResponse);
 	}
 
 	/**
 	 * Atualiza um curso existente
 	 */
-	public Curso atualizarCurso(Long id, Curso cursoAtualizado) {
+	public CursoResponse atualizarCurso(Long id, CursoRequest request) {
 		Optional<Curso> cursoExistente = cursoRepository.findById(id);
 
 		if (cursoExistente.isEmpty()) {
 			throw new IllegalArgumentException(BusinessRules.Curso.CURSO_NAO_ENCONTRADO.getDescricao());
 		}
 
-		Curso curso = cursoExistente.get();
-		curso.setNome(cursoAtualizado.getNome());
+		// Validação de domínio: verificar se já existe curso com o mesmo nome
+		if (cursoRepository.existsByNome(request.getNome())) {
+			throw new IllegalArgumentException(BusinessRules.Curso.NOME_UNICO.getDescricao());
+		}
 
-		return cursoRepository.save(curso);
+		Curso curso = cursoExistente.get();
+		curso.setNome(request.getNome());
+
+		Curso saved = cursoRepository.save(curso);
+		return converterParaResponse(saved);
 	}
 
 	/**
@@ -80,5 +97,15 @@ public class CursoService {
 	 */
 	public boolean existeCurso(Long id) {
 		return cursoRepository.existsById(id);
+	}
+
+	/**
+	 * Converte Curso para CursoResponse
+	 */
+	private CursoResponse converterParaResponse(Curso curso) {
+		CursoResponse response = new CursoResponse();
+		response.setId(curso.getId());
+		response.setNome(curso.getNome());
+		return response;
 	}
 }
