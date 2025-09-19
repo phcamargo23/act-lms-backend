@@ -1,7 +1,9 @@
 package act.lms.controller;
 
-import act.lms.entity.Curso;
-import act.lms.repository.CursoRepository;
+import act.lms.dto.CursoRequest;
+import act.lms.dto.CursoResponse;
+import act.lms.service.CursoService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,69 +17,72 @@ import java.util.Optional;
 public class CursoController {
 
 	@Autowired
-	private CursoRepository cursoRepository;
+	private CursoService cursoService;
 
 	// Criar novo curso
 	@PostMapping
-	public ResponseEntity<Curso> criarCurso(@RequestBody Curso curso) {
-		// Verificar se já existe curso com o mesmo nome
-		if (cursoRepository.existsByNome(curso.getNome())) {
-			return ResponseEntity.badRequest().build();
-		}
-
-		Curso cursoSalvo = cursoRepository.save(curso);
-		return ResponseEntity.ok(cursoSalvo);
+	public ResponseEntity<CursoResponse> criarCurso(@Valid @RequestBody CursoRequest request) {
+		CursoResponse response = cursoService.criarCurso(request);
+		return ResponseEntity.ok(response);
 	}
 
 	// Listar todos os cursos
 	@GetMapping
-	public ResponseEntity<List<Curso>> listarCursos() {
-		List<Curso> cursos = cursoRepository.findAll();
+	public ResponseEntity<List<CursoResponse>> listarCursos() {
+		List<CursoResponse> cursos = cursoService.listarCursos();
 		return ResponseEntity.ok(cursos);
 	}
 
 
 	// Buscar curso por ID
 	@GetMapping("/{id}")
-	public ResponseEntity<Curso> buscarCurso(@PathVariable Long id) {
-		Optional<Curso> curso = cursoRepository.findById(id);
+	public ResponseEntity<CursoResponse> buscarCurso(@PathVariable Long id) {
+		// Validação de entrada
+		if (id == null || id <= 0) {
+			return ResponseEntity.badRequest().build();
+		}
+
+		Optional<CursoResponse> curso = cursoService.buscarCursoPorId(id);
 		return curso.map(ResponseEntity::ok)
 				.orElse(ResponseEntity.notFound().build());
 	}
 
 	// Buscar curso por nome
 	@GetMapping("/nome/{nome}")
-	public ResponseEntity<Curso> buscarPorNome(@PathVariable String nome) {
-		Optional<Curso> curso = cursoRepository.findByNome(nome);
+	public ResponseEntity<CursoResponse> buscarPorNome(@PathVariable String nome) {
+		// Validação de entrada
+		if (nome == null || nome.trim().isEmpty()) {
+			return ResponseEntity.badRequest().build();
+		}
+
+		Optional<CursoResponse> curso = cursoService.buscarPorNome(nome);
 		return curso.map(ResponseEntity::ok)
 				.orElse(ResponseEntity.notFound().build());
 	}
 
 	// Atualizar curso
 	@PutMapping("/{id}")
-	public ResponseEntity<Curso> atualizarCurso(@PathVariable Long id, @RequestBody Curso cursoAtualizado) {
-		Optional<Curso> cursoExistente = cursoRepository.findById(id);
-
-		if (cursoExistente.isPresent()) {
-			Curso curso = cursoExistente.get();
-			curso.setNome(cursoAtualizado.getNome());
-
-			Curso cursoSalvo = cursoRepository.save(curso);
-			return ResponseEntity.ok(cursoSalvo);
-		}
-
-		return ResponseEntity.notFound().build();
+	public ResponseEntity<CursoResponse> atualizarCurso(@PathVariable Long id, @Valid @RequestBody CursoRequest request) {
+		CursoResponse response = cursoService.atualizarCurso(id, request);
+		return ResponseEntity.ok(response);
 	}
 
 	// Deletar curso
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> deletarCurso(@PathVariable Long id) {
-		if (cursoRepository.existsById(id)) {
-			cursoRepository.deleteById(id);
-			return ResponseEntity.ok().build();
+		// Validação de entrada
+		if (id == null || id <= 0) {
+			return ResponseEntity.badRequest().build();
 		}
 
-		return ResponseEntity.notFound().build();
+		try {
+			cursoService.deletarCurso(id);
+			return ResponseEntity.ok().build();
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.notFound().build();
+		} catch (Exception e) {
+			return ResponseEntity.status(500).build();
+		}
 	}
 }
 

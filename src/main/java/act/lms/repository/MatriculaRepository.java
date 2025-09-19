@@ -22,5 +22,9 @@ public interface MatriculaRepository extends JpaRepository<Matricula, Long> {
 
 	@Query("SELECT m FROM Matricula m WHERE m.usuario.id = :usuarioId")
 	List<Matricula> findMatriculasPorUsuario(@Param("usuarioId") Long usuarioId);
-}
 
+	/**
+	 * Conta o número de matrículas ativas de um usuário
+	 */
+	long countByUsuarioId(Long usuarioId);
+}
