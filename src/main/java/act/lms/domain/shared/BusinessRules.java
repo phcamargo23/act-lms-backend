@@ -118,61 +118,6 @@ public final class BusinessRules {
 		}
 	}
 
-	/**
-	 * Regras relacionadas às tarefas
-	 */
-	public enum Tarefa {
-		/**
-		 * Matrícula deve existir para criar tarefa
-		 */
-		MATRICULA_DEVE_EXISTIR("Matrícula não encontrada"),
-
-		/**
-		 * Categoria deve existir para criar tarefa
-		 */
-		CATEGORIA_DEVE_EXISTIR("Categoria não encontrada"),
-
-		/**
-		 * Tempo gasto deve ser positivo
-		 */
-		TEMPO_GASTO_POSITIVO("Tempo gasto deve ser um valor positivo"),
-
-		/**
-		 * Tarefa não encontrada
-		 */
-		TAREFA_NAO_ENCONTRADA("Tarefa não encontrada");
-
-		private final String descricao;
-
-		Tarefa(String descricao) {
-			this.descricao = descricao;
-		}
-
-		public String getDescricao() {
-			return descricao;
-		}
-	}
-
-	/**
-	 * Regras relacionadas às categorias de tarefa
-	 */
-	public enum CategoriaTarefa {
-		/**
-		 * Categoria não encontrada
-		 */
-		CATEGORIA_NAO_ENCONTRADA("Categoria não encontrada");
-
-		private final String descricao;
-
-		CategoriaTarefa(String descricao) {
-			this.descricao = descricao;
-		}
-
-		public String getDescricao() {
-			return descricao;
-		}
-	}
-
 	// Futuras regras aqui:
 	// public enum Relatorio { ... }
 	// public enum Notificacao { ... }
